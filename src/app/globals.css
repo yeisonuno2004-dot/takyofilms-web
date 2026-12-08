@@ -1,26 +1,64 @@
 @import "tailwindcss";
 
+/* ───────────── Fuentes ─────────────
+ * Michroma (secundaria) e Inter (cuerpo) se sirven localmente vía @fontsource.
+ * La fuente display está "NULL" en el brief: cuando el equipo confirme la
+ * tipografía, coloca los archivos en /public/fonts y descomenta el bloque
+ * @font-face. Solo hay que cambiar `--font-display` para aplicarla en todo el sitio.
+ */
+@import "@fontsource/michroma/400.css";
+@import "@fontsource-variable/inter";
+
+/*
+@font-face {
+  font-family: "Null";
+  src: url("/fonts/Null-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+*/
+
+/* ───────────── Design tokens (SPEC §3) ───────────── */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-deep: #171a3c;
+  --bg-surface: #232451;
+  --bg-accent-dark: #2b2b55;
+  --text-muted: #7f82a3;
+  --accent-warm: #e0cab8;
+  --text-light: #ffffff;
+
+  --font-display: "Null", "Michroma", ui-sans-serif, system-ui, sans-serif;
+  --font-secondary: "Michroma", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
 }
 
+/* Expone los tokens como utilidades de Tailwind:
+ * bg-bg-deep, bg-bg-surface, text-accent-warm, border-bg-accent-dark,
+ * font-display, font-secondary, font-body, etc. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg-deep: var(--bg-deep);
+  --color-bg-surface: var(--bg-surface);
+  --color-bg-accent-dark: var(--bg-accent-dark);
+  --color-text-muted: var(--text-muted);
+  --color-accent-warm: var(--accent-warm);
+  --color-text-light: var(--text-light);
+
+  --font-display: var(--font-display);
+  --font-secondary: var(--font-secondary);
+  --font-body: var(--font-body);
+  --font-sans: var(--font-body);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--bg-deep);
+  color: var(--text-light);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-body);
+}
+
+::selection {
+  background: var(--accent-warm);
+  color: var(--bg-deep);
 }
