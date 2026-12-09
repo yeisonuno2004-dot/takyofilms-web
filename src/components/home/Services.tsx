@@ -22,11 +22,16 @@ export function Services({ services }: { services: Service[] }) {
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
-    const ro = new ResizeObserver(() => {
-      setDistance(Math.max(0, track.scrollWidth - window.innerWidth));
-    });
+    const measure = () => setDistance(Math.max(0, track.scrollWidth - window.innerWidth));
+    // El carril cambia de ancho (ResizeObserver) y la ventana también al
+    // redimensionar o rotar la pantalla (resize).
+    const ro = new ResizeObserver(measure);
     ro.observe(track);
-    return () => ro.disconnect();
+    window.addEventListener("resize", measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
   }, []);
 
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end end"] });

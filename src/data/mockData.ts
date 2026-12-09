@@ -172,7 +172,7 @@ export const siteSettings: SiteSettings = {
   manifestoText:
     "Somos un colectivo audiovisual joven que cree en las historias con identidad propia. Dirigimos, filmamos, editamos y colorizamos cada pieza como si fuera la única.",
   aboutStory:
-    "TAKYOFILMS nace de la necesidad de contar historias con una mirada propia. (Texto de ejemplo: reemplazar desde el Studio.)",
+    "TAKYOFILMS nace de la necesidad de contar historias con una mirada propia.\n\nSomos un equipo que se mueve entre la ficción, la publicidad y las redes: dirigimos, filmamos, editamos y colorizamos cada pieza para que se sienta tuya. (Texto de ejemplo: reemplazar desde el Studio.)",
   btsPhotos: [still(2, "Detrás de cámaras"), still(4, "Detrás de cámaras"), still(6, "Detrás de cámaras")],
   values: [
     { title: "Historias con identidad", description: "Cada marca tiene una voz; la encontramos juntas." },
