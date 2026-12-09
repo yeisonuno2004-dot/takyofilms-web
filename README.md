@@ -1,7 +1,7 @@
 # TAKYOFILMS — Portafolio web
 
 Next.js 16 (App Router, TypeScript) · Tailwind CSS 4 · Framer Motion · Sanity Studio embebido en `/studio`.
-La especificación completa está en [`SPEC.md`](./SPEC.md).
+La especificación completa está en [`SPEC.md`](./SPEC.md) y el avance por fases en [`docs/PROGRESO.md`](./docs/PROGRESO.md).
 
 ## Arrancar en local
 
@@ -41,4 +41,4 @@ src/app/globals.css         Design tokens (colores y fuentes)
 
 ## Tipografía display
 
-La fuente principal está como `NULL` en el brief. Para cambiarla: coloca los archivos en `public/fonts/`, descomenta el `@font-face` en `src/app/globals.css` y ajusta `--font-display`. Mientras tanto usa Michroma.
+La fuente principal es **Null**. Para activarla: coloca los archivos en `public/fonts/`, descomenta el `@font-face` en `src/app/globals.css` y ajusta `--font-display`. Mientras tanto usa Michroma.

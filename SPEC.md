@@ -1,5 +1,7 @@
 # SPEC.md — Portafolio Web Editable TAKYOFILMS
 
+> Estado actual de cada fase: ver [`docs/PROGRESO.md`](docs/PROGRESO.md).
+
 Documento de especificación técnica, visual y funcional para coordinar el desarrollo entre **Gemini** (arquitectura, UI/UX y revisión) y **Claude Code** (implementación en repositorio).
 
 ## 1. Visión general del proyecto
@@ -12,10 +14,10 @@ Documento de especificación técnica, visual y funcional para coordinar el desa
 
 | Capa | Tecnología | Motivo |
 | :--- | :--- | :--- |
-| Framework | Next.js (App Router) + TypeScript | Rendimiento, SEO y rutas dinámicas para casos de estudio. |
+| Framework | Next.js 16 (App Router) + TypeScript | Rendimiento, SEO y rutas dinámicas para casos de estudio. |
 | Estilos | Tailwind CSS | Control exacto de tokens de color, espaciado y responsive. |
 | Animaciones | Framer Motion (y Lenis/GSAP opcional) | *Preloader*, revelados por scroll, *marquee* y transiciones suaves. |
-| CMS Editable | Sanity v3 embebido en `/studio` | Panel amigable en español para que las chicas editen todo sin programar. |
+| CMS Editable | Sanity (v7, compatible con esquemas v3) embebido en `/studio` | Panel amigable en español para que las chicas editen todo sin programar. |
 | Video | Vimeo / YouTube + loops cortos `.mp4`/`.webm` | Videos largos sin sobrecargar el servidor; clips ligeros (3–5 s) para *hover*. |
 | Despliegue | Vercel | Despliegue automático con plan gratuito y webhooks de actualización. |
 
@@ -34,7 +36,7 @@ Documento de especificación técnica, visual y funcional para coordinar el desa
 
 ### Tipografía
 
-- **Fuente principal (`--font-display`):** Marcada como `NULL` en el brief (confirmar con el equipo si corresponde a la tipografía *Null* o definir reemplazo; aislar en variable CSS para poder cambiarla en una sola línea).
+- **Fuente principal (`--font-display`):** **Null** (confirmado por el equipo). Archivos en `public/fonts/`; aislada en variable CSS para poder cambiarla en una sola línea.
 - **Fuente secundaria (`--font-secondary`):** `Michroma` (Google Fonts) para subtítulos, navegación, etiquetas y acentos técnicos/cinematográficos.
 - **Cuerpo de texto (`--font-body`):** Sans-serif limpia y legible (ej. `Inter` o `Plus Jakarta Sans`) para sinopsis y párrafos largos.
 
