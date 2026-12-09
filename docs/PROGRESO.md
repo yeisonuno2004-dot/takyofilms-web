@@ -7,7 +7,7 @@ Cada fase se entrega en una rama/commit y se resume aquí. La especificación es
 | --- | --- |
 | 1 — Base del proyecto y CMS editable | ✅ Completada |
 | 2 — Home e interacciones principales | ✅ Completada |
-| 3 — Vistas internas y formulario | ⏳ Pendiente |
+| 3 — Vistas internas y formulario | ✅ Completada |
 | 4 — Contenido real, revisión y despliegue | ⏳ Pendiente |
 
 ## Fase 1 — Completada
@@ -55,6 +55,45 @@ Cada fase se entrega en una rama/commit y se resume aquí. La especificación es
 - `font-display` (Null Free) solo en: TAKYOFILMS, SERVICIOS, PORTAFOLIO, COLABORACIONES, HABLEMOS.
 - Textos con tildes o signos: `font-secondary` (Michroma) o `font-body` (Inter).
 
-**Notas para la Fase 3**
-- Los enlaces a `/proyectos/[slug]`, `/nosotras` y `/contacto` ya existen en la Home y hoy dan 404 hasta construir esas rutas.
-- `next.config.ts` ya permite imágenes de `cdn.sanity.io`.
+- `next.config.ts` permite imágenes de `cdn.sanity.io`.
+
+## Fase 3 — Completada
+
+**Ajuste de Fase 2**
+- `Services.tsx`: además del `ResizeObserver`, escucha `resize` de la ventana para recalcular el recorrido al redimensionar o rotar la pantalla.
+
+**Detalle de proyecto — `/proyectos/[slug]`**
+- Encabezado con categoría, año, título, sinopsis (máx. 2 líneas) y etiquetas de `roles`.
+- `VideoPlayer` (`src/components/project/`): usa `src/lib/video.ts` para reconocer YouTube (watch, youtu.be, shorts, embed, `t=`), Vimeo (incluye enlaces privados con hash) y archivos `.mp4`/`.webm`/`.mov`.
+  - YouTube y Vimeo muestran la portada y cargan el reproductor solo al pulsar «Reproducir»: la página carga más rápido y no hay cookies de terceros hasta ese momento (`youtube-nocookie.com`, `dnt=1` en Vimeo).
+  - Sin video: portada con la etiqueta «Video próximamente».
+- `BentoGallery`: grilla asimétrica que repite un patrón de tamaños cada 6 imágenes.
+- Navegación inferior al siguiente proyecto (vuelve al primero al llegar al final).
+- Todos los slugs se prerenderizan (`generateStaticParams`). El contenido que depende del slug va dentro de `<Suspense>` para que todos los enlaces compartan el mismo shell precargado (requisito de Partial Prefetching en Next 16).
+- Los títulos de proyecto vienen del CMS y pueden llevar tildes: van en Michroma, no en Null Free.
+
+**Sobre Nosotras — `/nosotras`** (`src/components/about/`)
+- `AboutHero`: mosaico tenue de portadas en movimiento lento + titular NOSOTRAS.
+- `StorySplit`: bloque 50/50 con `aboutStory` (párrafos separados por línea en blanco) y collage de `btsPhotos`.
+- `TeamGrid`: fichas con foto (de gris a color en hover), nombre y rol.
+- `ValuesList`: lista 01/02/03 con barrido de color en hover.
+- Cierra con el mismo CTA HABLEMOS del inicio.
+
+**Contacto — `/contacto`**
+- Marca de agua de `LogoMark`, titular y enlaces de `siteSettings` (correo, WhatsApp, Instagram, TikTok/Vimeo). En móvil la info va primero y el formulario después.
+- `ContactForm` (`src/components/contact/`): entrada escalonada, validación en el cliente, errores por campo, estados de envío / éxito / error y campo trampa anti-spam.
+- `src/lib/contact.ts`: validación compartida por el formulario y el servidor.
+- `POST /api/contact`:
+  - Con `RESEND_API_KEY`: envía el correo con la API de Resend (`reply_to` = email del cliente).
+  - Sin clave en desarrollo: responde «envío simulado» y registra el mensaje en la terminal.
+  - Sin clave en producción: responde 503 con el correo oficial, para que nadie crea que su mensaje llegó.
+  - Variables en `.env.local.example`: `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`.
+
+**Otros**
+- Página 404 con la marca («CORTE») para URLs inexistentes y proyectos que no existen.
+- Regla tipográfica: Null Free solo en NOSOTRAS, EQUIPO, VALORES, HABLEMOS y CORTE (cortos y sin tildes).
+
+**Notas para la Fase 4**
+- Con Cache Components, un slug inexistente muestra la página 404 (con `noindex`) pero responde HTTP 200, porque la respuesta empieza a enviarse antes de saber que no existe.
+- Para enviar correos reales: crear cuenta en Resend, verificar el dominio y configurar `RESEND_API_KEY` y `CONTACT_FROM_EMAIL` en Vercel. Sin dominio verificado, Resend solo entrega al correo dueño de la cuenta.
+- El formulario no tiene límite de envíos por IP; si llega spam, agregar rate limiting o un captcha.
