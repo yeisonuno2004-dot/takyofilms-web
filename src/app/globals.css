@@ -63,3 +63,67 @@ body {
   background: var(--accent-warm);
   color: var(--bg-deep);
 }
+
+html {
+  scroll-behavior: smooth;
+}
+
+section[id] {
+  scroll-margin-top: 6rem;
+}
+
+/* ───────────── Preloader ─────────────
+ * El script de <head> marca data-preloaded antes de pintar: así el preloader
+ * no parpadea en visitas repetidas dentro de la misma sesión. */
+html[data-preloaded="true"] .preloader {
+  display: none;
+}
+
+/* ───────────── Cursor personalizado (solo pointer: fine) ───────────── */
+@media (pointer: fine) {
+  html.has-custom-cursor,
+  html.has-custom-cursor * {
+    cursor: none !important;
+  }
+}
+
+/* ───────────── Marquee ───────────── */
+@keyframes marquee-left {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+@keyframes marquee-right {
+  from { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+.marquee-track {
+  animation: marquee-left var(--marquee-duration, 40s) linear infinite;
+}
+.marquee-track[data-direction="right"] {
+  animation-name: marquee-right;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* ───────────── Flotación suave (tarjetas del hero) ───────────── */
+@keyframes float-y {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -14px, 0); }
+}
+.float-y {
+  animation: float-y var(--float-duration, 7s) ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .marquee-track,
+  .float-y {
+    animation: none;
+  }
+  .marquee {
+    overflow-x: auto;
+  }
+}

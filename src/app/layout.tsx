@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { preloaderBootScript } from "@/lib/preloaderScript";
+
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -13,7 +15,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className="h-full antialiased">
+    <html lang="es" className="h-full antialiased" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: preloaderBootScript }} />
+      </head>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );
