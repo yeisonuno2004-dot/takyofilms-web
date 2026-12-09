@@ -3,14 +3,16 @@ import type { Metadata } from "next";
 import { LogoMark } from "@/components/brand/LogoMark";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { Reveal } from "@/components/ui/Reveal";
-import { siteSettings } from "@/data/mockData";
+import { serviceOptions } from "@/lib/contact";
+import { getServices, getSiteSettings } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Contacto",
   description: "Cuéntanos tu idea: producción de video, edición, fotografía y cobertura audiovisual.",
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const [siteSettings, services] = await Promise.all([getSiteSettings(), getServices()]);
   const links = [
     { label: "Correo oficial", value: siteSettings.contactEmail, href: `mailto:${siteSettings.contactEmail}` },
     { label: "WhatsApp", value: "Escríbenos", href: siteSettings.whatsappUrl },
@@ -67,7 +69,7 @@ export default function ContactPage() {
         </div>
 
         <div className="md:order-1">
-          <ContactForm />
+          <ContactForm serviceOptions={serviceOptions(services)} />
         </div>
       </div>
     </section>

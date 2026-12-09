@@ -3,13 +3,15 @@
 import { motion } from "framer-motion";
 import Link from "next/link";
 
+import { AtmosphereBg } from "@/components/brand/AtmosphereBg";
 import { LogoMark } from "@/components/brand/LogoMark";
 import { CONTACT_HREF } from "@/components/layout/nav";
 
 /** Cierre con CTA monumental hacia /contacto. */
 export function ClosingCta() {
   return (
-    <section id="hablemos" className="relative overflow-hidden bg-bg-deep px-6 pt-16 pb-28 md:pt-24 md:pb-40">
+    <section id="hablemos" className="relative isolate overflow-hidden bg-bg-deep px-6 pt-16 pb-28 md:pt-24 md:pb-40">
+      <AtmosphereBg opacity={0.22} />
       <LogoMark
         disk="deep"
         className="pointer-events-none absolute -right-24 -bottom-24 w-[420px] opacity-[0.07] md:w-[620px]"

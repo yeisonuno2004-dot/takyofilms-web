@@ -127,3 +127,24 @@ html[data-preloaded="true"] .preloader {
     overflow-x: auto;
   }
 }
+
+/* ───────────── BrandWordmark ─────────────
+ * Logo en lugar de la «O» de TAKYOFILMS. Cálculo con Null Free (1000 upm):
+ * la «O» mide 0.739em de alto (de −0.02em a 0.719em). El anillo blanco del
+ * logo mide 507.84 de 925 unidades del viewBox (radio 253.92)
+ * → alto del SVG = 0.739 × 925 / 507.84 ≈ 1.346em.
+ * El borde inferior del anillo queda 198 unidades sobre el borde del SVG
+ * (≈ 0.288em) → vertical-align: −0.308em lo apoya en la línea base con el
+ * mismo «overshoot» que la «O».
+ * Los márgenes negativos recortan el aire lateral del SVG (órbita y barra):
+ * izquierda 222.6 u ≈ 0.324em, derecha 196.6 u ≈ 0.286em.
+ * `--wordmark-gap` añade aire para que la barra horizontal no toque Y ni F. */
+.wordmark-mark {
+  --wordmark-gap: 0.1em;
+  display: inline-block;
+  height: 1.346em;
+  width: auto;
+  vertical-align: -0.308em;
+  margin-left: calc(-0.324em + var(--wordmark-gap));
+  margin-right: calc(-0.286em + var(--wordmark-gap));
+}

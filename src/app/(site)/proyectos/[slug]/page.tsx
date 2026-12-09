@@ -7,19 +7,18 @@ import { BentoGallery } from "@/components/project/BentoGallery";
 import { VideoPlayer } from "@/components/project/VideoPlayer";
 import { CmsImage } from "@/components/ui/CmsImage";
 import { Reveal } from "@/components/ui/Reveal";
-import { projects } from "@/data/mockData";
 import { categoryLabel, roleLabel } from "@/lib/categories";
+import { getProject, getProjects } from "@/lib/content";
 
-const sorted = [...projects].sort((a, b) => a.order - b.order);
-
-export function generateStaticParams() {
-  return sorted.map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  return (await getProjects()).map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/proyectos/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const project = sorted.find((p) => p.slug === slug);
-  if (!project) return {};
+  const found = await getProject(slug);
+  if (!found) return {};
+  const { project } = found;
   return {
     title: project.title,
     description: project.synopsis,
@@ -55,11 +54,9 @@ function ProjectSkeleton() {
 
 async function ProjectContent({ params }: { params: PageProps<"/proyectos/[slug]">["params"] }) {
   const { slug } = await params;
-  const index = sorted.findIndex((p) => p.slug === slug);
-  if (index === -1) notFound();
-
-  const project = sorted[index];
-  const next = sorted[(index + 1) % sorted.length];
+  const found = await getProject(slug);
+  if (!found) notFound();
+  const { project, next } = found;
 
   return (
     <>

@@ -8,7 +8,8 @@ Cada fase se entrega en una rama/commit y se resume aquí. La especificación es
 | 1 — Base del proyecto y CMS editable | ✅ Completada |
 | 2 — Home e interacciones principales | ✅ Completada |
 | 3 — Vistas internas y formulario | ✅ Completada |
-| 4 — Contenido real, revisión y despliegue | ⏳ Pendiente |
+| 4A — Conexión a Sanity y ajustes de marca | ✅ Completada |
+| 4B — Contenido real, revisión y despliegue | ⏳ Pendiente |
 
 ## Fase 1 — Completada
 
@@ -97,3 +98,55 @@ Cada fase se entrega en una rama/commit y se resume aquí. La especificación es
 - Con Cache Components, un slug inexistente muestra la página 404 (con `noindex`) pero responde HTTP 200, porque la respuesta empieza a enviarse antes de saber que no existe.
 - Para enviar correos reales: crear cuenta en Resend, verificar el dominio y configurar `RESEND_API_KEY` y `CONTACT_FROM_EMAIL` en Vercel. Sin dominio verificado, Resend solo entrega al correo dueño de la cuenta.
 - El formulario no tiene límite de envíos por IP; si llega spam, agregar rate limiting o un captcha.
+
+## Fase 4A — Completada (conexión a Sanity y ajustes de marca)
+
+**Ramas:** los PR #1 (Fase 2) y #2 (Fase 3) se unieron a `main`; esta fase vive en `fase-4-cms-y-marca`.
+
+**Recursos de marca** (`public/recursos/`)
+- `inicio-bg.png` (nebulosa), `estrella.png` y `orbita-destello.png` (destellos con transparencia, aún sin usar).
+
+**`BrandWordmark`** (`src/components/brand/BrandWordmark.tsx`)
+- TAKY + logo (en lugar de la «O») + FILMS en Null Free, con `aria-label="TAKYOFILMS"`.
+- El logo usa la variante oficial sobre fondo azul: disco #171A3C, anillo, estrella y cruz blancos y órbita beige.
+- Tamaño y alineación en `.wordmark-mark` (`globals.css`), calculados con las métricas de Null Free: el anillo mide lo mismo que la «O» (0.739em) y se apoya en la línea base. Se escala con `font-size`.
+- Usado en el Hero (cuando `heroTitle` es «TAKYOFILMS»; si el equipo escribe otro título, se muestra como texto), el Preloader y el Footer.
+
+**Fondo atmosférico** (`src/components/brand/AtmosphereBg.tsx`)
+- `inicio-bg.png` optimizada por `next/image` (con desenfoque mientras carga), a baja opacidad y con viñeta y degradados que se funden a #171A3C.
+- En el Hero (40 % con parallax lento), el Preloader (45 %) y el cierre `ClosingCta` (22 %).
+
+**Preloader**
+- Ahora anima el logotipo completo: el logo-«O» entra con escala y giro de diafragma, la órbita se revela con máscara, «TAKY» y «FILMS» salen desde detrás del logo y la nebulosa aparece al fondo.
+
+**Conexión a Sanity**
+- `src/sanity/lib/queries.ts`: consultas GROQ de los 5 esquemas. Devuelven la forma de `src/types/content.ts`, con las imágenes como `{ url, alt }` del CDN.
+- `src/lib/content.ts`: `getProjects`, `getProject`, `getServices`, `getTeamMembers`, `getCollaborations` y `getSiteSettings`.
+  - Si Sanity no está configurado, falla, o un bloque está vacío, usa `mockData.ts` para ese bloque.
+  - `siteSettings` se combina campo por campo: lo que quede vacío en el Studio muestra el valor de respaldo.
+  - Limpia documentos a medio llenar: un proyecto sin portada usa un marcador, y se ignoran los que no tienen título, slug o una categoría válida.
+  - Caché: `"use cache"` + `cacheLife("minutes")` (se refresca cada minuto en segundo plano) + `cacheTag("sanity")`.
+- `POST /api/revalidate`: webhook de Sanity firmado con `SANITY_REVALIDATE_SECRET`; invalida la caché al publicar para que los cambios se vean al instante.
+- Todas las páginas (`/`, `/proyectos/[slug]`, `/nosotras`, `/contacto`), el Footer y `/api/contact` leen de `src/lib/content.ts`. Solo `content.ts` importa `mockData`.
+- Los tipos de servicio del formulario salen de los servicios del CMS + «Otro».
+- `metadataBase` en el layout raíz: usa `NEXT_PUBLIC_SITE_URL` o el dominio de producción de Vercel.
+
+**Verificación**
+- Consultas GROQ probadas con `groq-js` contra un dataset de ejemplo con documentos incompletos.
+- Build con un `projectId` inalcanzable: registra el error y termina con datos de respaldo.
+- `/api/revalidate` rechaza peticiones sin firma válida (401).
+
+**Variables de entorno** (ver `.env.local.example`)
+
+| Variable | Dónde | Para qué |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SANITY_PROJECT_ID` | local + Vercel | Conectar con Sanity |
+| `NEXT_PUBLIC_SANITY_DATASET` | local + Vercel | `production` |
+| `NEXT_PUBLIC_SANITY_API_VERSION` | local + Vercel | `2025-01-01` |
+| `SANITY_REVALIDATE_SECRET` | Vercel | Firma del webhook |
+| `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` | Vercel | Formulario de contacto |
+| `NEXT_PUBLIC_SITE_URL` (opcional) | Vercel | Dominio propio para Open Graph |
+
+**Pendiente (Fase 4B)**
+- Crear el proyecto en Sanity, cargar el contenido real y desplegar en Vercel.
+- Revisión visual con contenido real (contraste, peso de videos y diseño móvil).

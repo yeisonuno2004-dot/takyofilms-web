@@ -4,7 +4,6 @@ import { AnimatePresence, motion, type Variants } from "framer-motion";
 import { useState } from "react";
 
 import {
-  SERVICE_OPTIONS,
   validateContact,
   type ContactErrors,
   type ContactField,
@@ -28,7 +27,7 @@ const FIELDS: { name: ContactField; label: string; type?: string; autoComplete?:
   { name: "brand", label: "Marca o proyecto", autoComplete: "organization", optional: true },
 ];
 
-export function ContactForm() {
+export function ContactForm({ serviceOptions }: { serviceOptions: string[] }) {
   const [status, setStatus] = useState<Status>("idle");
   const [errors, setErrors] = useState<ContactErrors>({});
   const [feedback, setFeedback] = useState<{ text: string; simulated?: boolean } | null>(null);
@@ -38,7 +37,7 @@ export function ContactForm() {
     const form = e.currentTarget;
     const values = Object.fromEntries(new FormData(form)) as Record<string, string>;
 
-    const check = validateContact(values);
+    const check = validateContact(values, serviceOptions);
     if (!check.ok) {
       setErrors(check.errors);
       form.querySelector<HTMLElement>(`[name="${Object.keys(check.errors)[0]}"]`)?.focus();
@@ -163,7 +162,7 @@ export function ContactForm() {
                   <option value="" disabled>
                     Elige una opción
                   </option>
-                  {SERVICE_OPTIONS.map((s) => (
+                  {serviceOptions.map((s) => (
                     <option key={s} value={s} className="bg-bg-surface text-text-light">
                       {s}
                     </option>

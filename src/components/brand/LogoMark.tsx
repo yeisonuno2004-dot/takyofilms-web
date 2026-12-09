@@ -13,6 +13,7 @@ interface LogoMarkProps {
   className?: string;
   /** Color del disco. Sobre fondos oscuros se usa un degradado sutil para que se distinga. */
   disk?: "gradient" | "deep" | "warm";
+  /** Texto accesible. Con `title=""` el logo es decorativo (aria-hidden). */
   title?: string;
 }
 
@@ -24,7 +25,11 @@ export function LogoMark({ className, disk = "gradient", title = "TAKYOFILMS" }:
   const { x, y } = LOGO_CENTER;
 
   return (
-    <svg viewBox={LOGO_VIEWBOX} className={className} role="img" aria-label={title}>
+    <svg
+      viewBox={LOGO_VIEWBOX}
+      className={className}
+      {...(title ? { role: "img", "aria-label": title } : { "aria-hidden": true })}
+    >
       <defs>
         <radialGradient id={`${id}-g`} cx="50%" cy="45%" r="70%">
           <stop offset="0" stopColor="#3A3B72" />

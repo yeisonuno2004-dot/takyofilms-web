@@ -1,9 +1,10 @@
 /**
  * Validación compartida del formulario de contacto (cliente y /api/contact).
  */
-import { services } from "@/data/mockData";
+import type { Service } from "@/types/content";
 
-export const SERVICE_OPTIONS = [...services.map((s) => s.title), "Otro"];
+/** Opciones de «Tipo de servicio»: los servicios del CMS + «Otro». */
+export const serviceOptions = (services: Service[]) => [...services.map((s) => s.title), "Otro"];
 
 export interface ContactPayload {
   name: string;
@@ -24,7 +25,10 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 
-export function validateContact(input: Record<string, unknown>):
+export function validateContact(
+  input: Record<string, unknown>,
+  allowedServices: string[],
+):
   | { ok: true; data: ContactPayload }
   | { ok: false; errors: ContactErrors } {
   const data: ContactPayload = {
@@ -43,7 +47,7 @@ export function validateContact(input: Record<string, unknown>):
 
   if (data.brand.length > 120) errors.brand = "Máximo 120 caracteres.";
 
-  if (!SERVICE_OPTIONS.includes(data.service)) errors.service = "Elige un tipo de servicio.";
+  if (!allowedServices.includes(data.service)) errors.service = "Elige un tipo de servicio.";
 
   if (data.message.length < 10) errors.message = "Cuéntanos un poco más (mínimo 10 caracteres).";
   else if (data.message.length > 3000) errors.message = "Máximo 3000 caracteres.";

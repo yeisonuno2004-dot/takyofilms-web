@@ -11,6 +11,8 @@ import {
 import Link from "next/link";
 import { useRef } from "react";
 
+import { AtmosphereBg } from "@/components/brand/AtmosphereBg";
+import { BrandWordmark } from "@/components/brand/BrandWordmark";
 import { ProjectMedia } from "@/components/ui/ProjectMedia";
 import { categoryLabel } from "@/lib/categories";
 import { usePreloaderDone } from "@/lib/preloader";
@@ -48,6 +50,7 @@ export function Hero({ title, subtitle, projects }: HeroProps) {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const titleY = useTransform(scrollYProgress, [0, 1], [0, 140]);
   const titleOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
+  const bgY = useTransform(scrollYProgress, [0, 1], [0, 120]);
 
   const onPointerMove = (e: React.PointerEvent) => {
     if (e.pointerType !== "mouse") return;
@@ -65,8 +68,10 @@ export function Hero({ title, subtitle, projects }: HeroProps) {
       onPointerMove={onPointerMove}
       className="relative isolate flex h-svh min-h-[600px] items-center justify-center overflow-hidden bg-bg-deep"
     >
-      {/* Halo de luz */}
-      <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,rgba(43,43,85,0.9)_0%,rgba(23,26,60,0)_65%)]" />
+      {/* Fondo atmosférico con parallax lento */}
+      <motion.div style={{ y: bgY, scale: 1.08 }} className="absolute inset-0 -z-10">
+        <AtmosphereBg opacity={0.4} priority />
+      </motion.div>
 
       {cards.map((project, i) => (
         <FloatingCard
@@ -93,14 +98,15 @@ export function Hero({ title, subtitle, projects }: HeroProps) {
         >
           Colectivo audiovisual
         </motion.p>
-        <h1 className="overflow-hidden font-display text-[clamp(2.75rem,11vw,10rem)] leading-[0.9] tracking-wide text-text-light">
+        <h1 className="-my-[0.12em] overflow-hidden font-display text-[clamp(2.75rem,11vw,10rem)] leading-[0.9] tracking-wide text-text-light">
           <motion.span
-            className="block"
+            className="block pt-[0.12em] pb-[0.2em]"
             initial={{ y: "105%" }}
             animate={ready ? { y: "0%" } : {}}
             transition={{ duration: 1.1, ease: EASE }}
           >
-            {title}
+            {/* Si el título del CMS es la marca, se usa el logotipo con el logo en la «O». */}
+            {isBrandTitle(title) ? <BrandWordmark /> : title}
           </motion.span>
         </h1>
         <motion.p
@@ -200,3 +206,5 @@ function FloatingCard({ project, slot, index, ready, mx, my, scroll }: FloatingC
     </motion.div>
   );
 }
+
+const isBrandTitle = (t: string) => t.replace(/\s+/g, "").toUpperCase() === "TAKYOFILMS";

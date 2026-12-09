@@ -5,14 +5,19 @@ import { StorySplit } from "@/components/about/StorySplit";
 import { TeamGrid } from "@/components/about/TeamGrid";
 import { ValuesList } from "@/components/about/ValuesList";
 import { ClosingCta } from "@/components/home/ClosingCta";
-import { projects, siteSettings, teamMembers } from "@/data/mockData";
+import { getProjects, getSiteSettings, getTeamMembers } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Nosotras",
   description: "Conoce al colectivo audiovisual detrás de TAKYOFILMS: nuestra historia, equipo y valores.",
 };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const [projects, siteSettings, teamMembers] = await Promise.all([
+    getProjects(),
+    getSiteSettings(),
+    getTeamMembers(),
+  ]);
   const mosaic = projects.map((p) => p.coverImage);
 
   return (

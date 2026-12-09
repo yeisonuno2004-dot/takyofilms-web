@@ -1,11 +1,12 @@
 import Link from "next/link";
 
-import { LogoMark } from "@/components/brand/LogoMark";
-import { siteSettings } from "@/data/mockData";
+import { BrandWordmark } from "@/components/brand/BrandWordmark";
+import { getSiteSettings } from "@/lib/content";
 
 import { NAV_LINKS } from "./nav";
 
-export function Footer() {
+export async function Footer() {
+  const siteSettings = await getSiteSettings();
   const social = [
     { label: "Instagram", href: siteSettings.instagramUrl },
     { label: "TikTok", href: siteSettings.tiktokUrl },
@@ -16,12 +17,9 @@ export function Footer() {
   return (
     <footer className="border-t border-white/10 bg-bg-deep px-6 py-12 text-text-light">
       <div className="mx-auto flex max-w-6xl flex-col gap-10 md:flex-row md:items-start md:justify-between">
-        <div className="flex items-center gap-3">
-          <LogoMark className="size-12" />
-          <div>
-            <p className="font-display text-lg tracking-[0.2em]">TAKYOFILMS</p>
-            <p className="text-sm text-text-muted">{siteSettings.heroSubtitle}</p>
-          </div>
+        <div>
+          <BrandWordmark className="text-[clamp(2rem,5vw,3rem)] text-text-light" />
+          <p className="mt-4 text-sm text-text-muted">{siteSettings.heroSubtitle}</p>
         </div>
 
         <div className="grid grid-cols-2 gap-10 sm:gap-16">

@@ -7,8 +7,8 @@
  *
  * Variables (ver `.env.local.example`): RESEND_API_KEY, CONTACT_TO_EMAIL, CONTACT_FROM_EMAIL.
  */
-import { siteSettings } from "@/data/mockData";
-import { validateContact, type ContactPayload, type ContactResponse } from "@/lib/contact";
+import { serviceOptions, validateContact, type ContactPayload, type ContactResponse } from "@/lib/contact";
+import { getServices, getSiteSettings } from "@/lib/content";
 
 const json = (body: ContactResponse, status = 200) => Response.json(body, { status });
 
@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     return json({ ok: true, message: "¡Gracias! Te responderemos pronto." });
   }
 
-  const result = validateContact(body);
+  const result = validateContact(body, serviceOptions(await getServices()));
   if (!result.ok) {
     return json({ ok: false, error: "Revisa los campos marcados.", errors: result.errors }, 422);
   }
@@ -41,8 +41,9 @@ export async function POST(request: Request) {
       });
     }
     console.error("[contacto] RESEND_API_KEY no está configurada; el mensaje no se envió.");
+    const { contactEmail } = await getSiteSettings();
     return json(
-      { ok: false, error: `El formulario aún no está activo. Escríbenos a ${siteSettings.contactEmail}.` },
+      { ok: false, error: `El formulario aún no está activo. Escríbenos a ${contactEmail}.` },
       503,
     );
   }
@@ -51,7 +52,7 @@ export async function POST(request: Request) {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify(buildEmail(result.data)),
+      body: JSON.stringify(buildEmail(result.data, (await getSiteSettings()).contactEmail)),
     });
     if (!res.ok) {
       console.error("[contacto] Resend respondió", res.status, await res.text());
@@ -65,8 +66,8 @@ export async function POST(request: Request) {
   return json({ ok: true, message: "¡Gracias! Recibimos tu mensaje y te responderemos pronto." });
 }
 
-function buildEmail(d: ContactPayload) {
-  const to = process.env.CONTACT_TO_EMAIL || siteSettings.contactEmail;
+function buildEmail(d: ContactPayload, contactEmail: string) {
+  const to = process.env.CONTACT_TO_EMAIL || contactEmail;
   // Hasta verificar un dominio propio en Resend, usar su remitente de pruebas.
   const from = process.env.CONTACT_FROM_EMAIL || "TAKYOFILMS Web <onboarding@resend.dev>";
   const rows: [string, string][] = [
