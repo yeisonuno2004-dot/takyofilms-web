@@ -1,22 +1,23 @@
 @import "tailwindcss";
 
 /* ───────────── Fuentes ─────────────
- * Michroma (secundaria) e Inter (cuerpo) se sirven localmente vía @fontsource.
- * La fuente display está "NULL" en el brief: cuando el equipo confirme la
- * tipografía, coloca los archivos en /public/fonts y descomenta el bloque
- * @font-face. Solo hay que cambiar `--font-display` para aplicarla en todo el sitio.
+ * Display: Null Free (Fontfabric) servida desde /public/fonts.
+ * Secundaria: Michroma · Cuerpo: Inter (ambas locales vía @fontsource).
+ * Null Free no incluye guion (-), & , @, ¿ ni ¡: esos caracteres se
+ * muestran con Michroma, la siguiente fuente de `--font-display`.
  */
 @import "@fontsource/michroma/400.css";
 @import "@fontsource-variable/inter";
 
-/*
 @font-face {
-  font-family: "Null";
-  src: url("/fonts/Null-Regular.woff2") format("woff2");
+  font-family: "Null Free";
+  src:
+    url("/fonts/NullFree.woff2") format("woff2"),
+    url("/fonts/NullFree.ttf") format("truetype");
   font-weight: 400;
+  font-style: normal;
   font-display: swap;
 }
-*/
 
 /* ───────────── Design tokens (SPEC §3) ───────────── */
 :root {
@@ -27,7 +28,7 @@
   --accent-warm: #e0cab8;
   --text-light: #ffffff;
 
-  --font-display: "Null", "Michroma", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Null Free", "Michroma", ui-sans-serif, system-ui, sans-serif;
   --font-secondary: "Michroma", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
 }

@@ -23,9 +23,10 @@ Cada fase se entrega en una rama/commit y se resume aquí. La especificación es
 **Decisiones respecto al SPEC**
 - Se usa Sanity 7 + Next.js 16 en lugar de Sanity v3: las versiones actuales de Sanity requieren Next 16. La API de esquemas es la misma.
 - Campo extra `year` en `project` (el SPEC pide mostrar el año en el detalle del proyecto).
-- Fuente display confirmada: **Null**. Pendiente recibir los archivos para colocarlos en `public/fonts/` (ver `src/app/globals.css`). Mientras tanto se muestra Michroma.
+- Fuente display: **Null Free** (Fontfabric) en `public/fonts/` (`.woff2` + `.ttf`), activa en `--font-display`.
+  - No incluye `-`, `&`, `@`, `?`, `¿`, `¡` (caen a Michroma) y sus tildes/ñ se ven pequeñas y desplazadas. **Usarla solo en titulares cortos sin tildes** (ej. TAKYOFILMS, HABLEMOS); textos con tildes van en Michroma o Inter.
+  - Licencia: versión gratuita de Fontfabric; confirmar que permite uso comercial en web.
 
 **Pendiente de contenido (no bloquea la Fase 2)**
-- Archivos de la fuente Null.
 - `Logo_marca_vectorial.svg` y variantes PNG (necesarios para el preloader de la Fase 2).
 - Nombres/roles reales del equipo, enlaces de contacto y testimonios reales.
